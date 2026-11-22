@@ -2,6 +2,11 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
+### 2026-11-22 — App Links domain verification (assetlinks.json)
+- Play Console Deep links showed "domain not verified" because `assetlinks.json` must be at the root of `shahabmustafa.github.io`, not under `/PAO/`.
+- Created user-site repo `Shahabmustafa/Shahabmustafa.github.io` (main, commit pushed) with `.well-known/assetlinks.json` (3 SHA-256 fingerprints from Play Console), `.nojekyll`, README.
+- Pending: user must enable Pages there (Settings → Pages → main / root), then "Recheck verification" in Play Console; users need app update.
+
 ### 2026-10-08 — Release 1.5.9+17 (shared post links)
 - Bumped `pubspec.yaml` to `1.5.9+17`, commit `44b1c66`, pushed `main` + tag `v1.5.9`.
 - GitHub Actions run 37787930432 succeeded → AAB uploaded to Play production; Pages deploy also succeeded (`post.html` live).
