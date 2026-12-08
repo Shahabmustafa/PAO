@@ -2,6 +2,9 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
+### 2026-12-08 — Project agents
+- Added 5 subagents in `.claude/agents/`: `flutter-developer`, `tester`, `code-reviewer`, `supabase-expert` (told to only read the live DB), `legal-sync`.
+
 ### 2026-12-08 — Items can be listed for sale with a price
 - Add/Edit form: Free or For Sale + price in Rs; price on cards and detail, "I Want to Buy" button, sell/sold wording in chat. Payment is outside the app. Sold items don't count as donations.
 - New column `posts.price` (null = free): `supabase/posts_add_price.sql`. Privacy policy + terms updated (Dec 8, 2026); no Data safety change. 523 tests pass.
