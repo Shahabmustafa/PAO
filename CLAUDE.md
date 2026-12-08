@@ -45,3 +45,7 @@ Then tell the user whether the Play Console **Data safety** form also needs a ma
 - Pushing tag `vx.y.z` runs `.github/workflows/play-release.yml`, which builds a signed AAB and uploads it to the Play **production** track. The tag must equal pubspec's `x.y.z`. Secrets come from GitHub Actions secrets. Use `/release`.
 - The in-app "About → version history" list is `lib/features/settings/domain/app_release.dart` with `c<ver>*` strings in both ARB files.
 - Google sign-in on Play builds needs the Play App Signing SHA-1 registered on the Android OAuth client.
+
+## Agents
+- For features use planner → coder → tester (max 3 fix rounds). Only the main session commits, after tester reports PASS.
+- For releases use the release agent, then the main session commits and pushes the tag only after the user confirms.

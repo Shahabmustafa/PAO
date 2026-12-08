@@ -11,6 +11,11 @@ class AppRelease {
 /// Newest first.
 final List<AppRelease> appReleases = [
   AppRelease(
+    '1.5.10',
+    DateTime(2026, 12, 8),
+    (l) => [l.c1510a, l.c1510b, l.c1510c],
+  ),
+  AppRelease(
     '1.5.3',
     DateTime(2026, 9, 26),
     (l) => [l.c153a, l.c153b, l.c153c],

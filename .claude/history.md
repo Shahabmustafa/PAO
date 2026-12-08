@@ -2,6 +2,10 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
+### 2026-12-08 — Release 1.5.10+18 (prepared, not tagged)
+- Bumped `pubspec.yaml` to `1.5.10+18`; added `1.5.10` entry to `app_release.dart` with `c1510a–c` strings in both ARB files; `flutter gen-l10n` run. `flutter analyze` info-only, `flutter test` 564 pass, 1 skipped.
+- Not committed, tagged or pushed. Pending: commit, tag `v1.5.10`, push. Privacy/terms untouched (already current).
+
 ### 2026-12-08 — Free / For Sale filter and badges
 - All / Free / For Sale switch on Home and category screens (`price_filter.dart`, `price_filter_switch.dart`, server filter `forSale`); green "Free" / blue price badge (`price_badge.dart`) on cards and detail. No DB or privacy/terms change.
 - Fixed: a post edited into the filter now appears live, in date order. Tests: `price_filter_test.dart` (unit + widget); 564 pass, 1 skipped. Commit `8d39785`, not pushed or released.

@@ -1895,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy4Body.
   ///
   /// In en, this message translates to:
-  /// **'Certain information is visible to other users as part of the app\'s normal operation, such as your profile name and photo and the pickup address on listings you post, and any messages, photos, videos, or voice messages you send through chat (chat media is stored privately and can only be opened by you and the person you sent it to). We do not sell your personal information to third parties. A report is seen only by us, and the person you report is not told who reported them. Blocking is private too: the person you block is not notified, but they can no longer message you.'**
+  /// **'Certain information is visible to other users as part of the app\'s normal operation, such as your profile name and photo and the pickup address on listings you post, and any messages, photos, videos, or voice messages you send through chat (chat media is stored privately and can only be opened by you and the person you sent it to). We do not sell your personal information to third parties. A report is seen only by us, and the person you report is not told who reported them. Blocking is private too: the person you block is not notified, but they can no longer message you. In PAO you can give an item away for free or offer it for sale. Other users can see whether a listing is free and, if it is for sale, its asking price. Payment is arranged directly between users: PAO does not collect or process any payment or bank card details.'**
   String get privacy4Body;
 
   /// No description provided for @privacy5Title.
@@ -2845,6 +2845,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message notifications now reach Android 7, 8 and 9 devices even when the app is closed'**
   String get c153c;
+
+  /// No description provided for @c1510a.
+  ///
+  /// In en, this message translates to:
+  /// **'List items for sale with a price, or give them away free'**
+  String get c1510a;
+
+  /// No description provided for @c1510b.
+  ///
+  /// In en, this message translates to:
+  /// **'All / Free / For Sale filter and price badges on listings'**
+  String get c1510b;
+
+  /// No description provided for @c1510c.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared post links now open the post in the app'**
+  String get c1510c;
 
   /// No description provided for @copy.
   ///
