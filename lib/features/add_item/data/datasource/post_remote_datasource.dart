@@ -64,6 +64,7 @@ class PostRemoteDataSource {
     String? category,
     String? condition,
     String? search,
+    bool? forSale,
   }) async {
     var query = _client.from('posts').select(postColumns).eq('is_given', false);
     if (afterCreatedAt != null && afterId != null) {
@@ -80,6 +81,9 @@ class PostRemoteDataSource {
       query = query.eq('category', category);
     }
     if (condition != null) query = query.eq('condition', condition);
+    // A free item has no price.
+    if (forSale == true) query = query.not('price', 'is', null);
+    if (forSale == false) query = query.isFilter('price', null);
     if (search != null && search.isNotEmpty) {
       query = query.ilike('title', '%${_escapeLike(search)}%');
     }

@@ -12,6 +12,10 @@ class AppColors {
   static const Color textSecondary = Color(0xFF7C7F8E);
   static const Color border = Color(0xFFE3E5EE);
   static const Color error = Color(0xFFE0473E);
+
+  /// Price badges; both carry white text in light and dark mode.
+  static const Color freeBadge = Color(0xFF1B7F3B);
+  static const Color saleBadge = Color(0xFF1D5FD1);
 }
 
 class AppColorsDark {

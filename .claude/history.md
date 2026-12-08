@@ -2,6 +2,14 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
+### 2026-12-08 — Free / For Sale filter and badges
+- All / Free / For Sale switch on Home and category screens (`price_filter.dart`, `price_filter_switch.dart`, server filter `forSale`); green "Free" / blue price badge (`price_badge.dart`) on cards and detail. No DB or privacy/terms change.
+- Fixed: a post edited into the filter now appears live, in date order. Tests: `price_filter_test.dart` (unit + widget); 564 pass, 1 skipped. Not committed.
+
+### 2026-12-08 — planner / coder / tester / release agents
+- Added `planner.md`, `coder.md`, `release.md`, replaced `tester.md` in `.claude/agents/`; added "Agents" section to `CLAUDE.md`.
+- Removed `flutter-developer.md` (duplicate of `coder`). Not committed (user asked).
+
 ### 2026-12-08 — Project agents
 - Added 5 subagents in `.claude/agents/`: `flutter-developer`, `tester`, `code-reviewer`, `supabase-expert` (told to only read the live DB), `legal-sync`.
 

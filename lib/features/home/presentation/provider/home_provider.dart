@@ -9,11 +9,12 @@ import '../../../auth/data/repository/auth_repository.dart';
 import '../../data/product_store.dart';
 import '../../domain/category.dart';
 import '../../domain/filter_options.dart';
+import '../../domain/price_filter.dart';
 import '../../domain/product.dart';
 
 /// Drives the home grid with server-side keyset pagination: products are
-/// fetched [pageSize] at a time, and search / category / condition are
-/// applied by the server so every page is full of matching products.
+/// fetched [pageSize] at a time, and search / category / condition / price
+/// are applied by the server so every page is full of matching products.
 ///
 /// Local-first: when the query is the plain feed, the newest cached
 /// products are shown immediately and the first page is refreshed from
@@ -23,6 +24,7 @@ class HomeProvider extends ChangeNotifier {
     AuthRepository? authRepository,
     PostRepository? postRepository,
     String? category,
+    this.priceFilter = PriceFilter.all,
     Duration searchDebounce = const Duration(milliseconds: 400),
   }) : selectedCategory = category ?? kHomeCategories.first,
        _authRepository = authRepository ?? AuthRepository(),
@@ -48,6 +50,7 @@ class HomeProvider extends ChangeNotifier {
   String selectedCategory;
   FilterOptions filters = const FilterOptions();
   String searchQuery = '';
+  PriceFilter priceFilter;
 
   final List<Product> _products = [];
   UnmodifiableListView<Product> get products => UnmodifiableListView(_products);
@@ -201,16 +204,26 @@ class HomeProvider extends ChangeNotifier {
       realtimeLog('home feed: updated ${event.id}');
       _notify();
     } else if (event.type == RealtimeEventType.insert) {
-      // Newest first, so a new post goes on top. (An UPDATE for a post that isn't loaded is left alone: it
-      // is an older one from a page that hasn't been fetched yet.)
+      // Newest first, so a new post goes on top.
       _products.insert(0, product);
+      realtimeLog('home feed: added ${event.id}');
+      _notify();
+    } else {
+      // Edited so that it now matches: it goes where its date puts it. One
+      // older than everything loaded belongs to a page not fetched yet.
+      var position = _products.indexWhere((p) => newestFirst(product, p) < 0);
+      if (position < 0) {
+        if (hasMore && _products.isNotEmpty) return;
+        position = _products.length;
+      }
+      _products.insert(position, product);
       realtimeLog('home feed: added ${event.id}');
       _notify();
     }
   }
 
   /// Whether [post] belongs in the grid for the current search / category /
-  /// condition — the same rules [_fetch] asks the server to apply.
+  /// condition / price — the same rules [_fetch] asks the server to apply.
   bool _matchesQuery(PostModel post) {
     if (post.isGiven) return false;
     if (post.userId == _authRepository.currentUser?.id) return false;
@@ -222,6 +235,7 @@ class HomeProvider extends ChangeNotifier {
     if (filters.condition != 'All' && post.condition != filters.condition) {
       return false;
     }
+    if (!priceFilter.matches(post.price)) return false;
     final search = searchQuery.trim().toLowerCase();
     if (search.isNotEmpty && !post.title.toLowerCase().contains(search)) {
       return false;
@@ -229,7 +243,7 @@ class HomeProvider extends ChangeNotifier {
     return true;
   }
 
-  /// The plain feed (no search / category / condition) from the cache.
+  /// The plain feed (no search / category / condition / price) from the cache.
   /// A single category isn't served from it: the cache holds the newest
   /// posts overall, so it would show only a few of that category and a
   /// half-empty grid before the real page arrives.
@@ -268,12 +282,13 @@ class HomeProvider extends ChangeNotifier {
           : selectedCategory,
       condition: filters.condition == 'All' ? null : filters.condition,
       search: search.isEmpty ? null : search,
+      forSale: priceFilter.forSaleQuery,
     );
   }
 
   String get _queryKey =>
       '${searchQuery.trim().toLowerCase()}|$selectedCategory|'
-      '${filters.condition}';
+      '${filters.condition}|${priceFilter.name}';
 
   void _reloadIfQueryChanged() {
     if (_queryKey == _activeKey) return;
@@ -296,15 +311,25 @@ class HomeProvider extends ChangeNotifier {
     _notify();
   }
 
+  void setPriceFilter(PriceFilter value) {
+    if (value == priceFilter) return;
+    priceFilter = value;
+    _searchTimer?.cancel();
+    _reloadIfQueryChanged();
+    _notify();
+  }
+
   bool get hasActiveSearch =>
       searchQuery.trim().isNotEmpty ||
       selectedCategory != kHomeCategories.first ||
-      filters.activeCount > 0;
+      filters.activeCount > 0 ||
+      priceFilter != PriceFilter.all;
 
   void clearSearch() {
     searchQuery = '';
     filters = const FilterOptions();
     selectedCategory = kHomeCategories.first;
+    priceFilter = PriceFilter.all;
     _searchTimer?.cancel();
     _reloadIfQueryChanged();
     _notify();

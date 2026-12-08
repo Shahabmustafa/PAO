@@ -15,6 +15,7 @@ import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../../domain/localized_labels.dart';
 import '../../domain/product.dart';
 import '../provider/home_sections_provider.dart';
+import '../widgets/price_filter_switch.dart';
 import '../widgets/product_card.dart';
 import 'category_products_screen.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -61,6 +62,7 @@ class _HomeViewState extends State<_HomeView> {
       MaterialPageRoute(
         builder: (_) => CategoryProductsScreen(
           category: category,
+          initialPriceFilter: context.read<HomeSectionsProvider>().priceFilter,
           postRepository: widget.postRepository,
         ),
       ),
@@ -157,6 +159,15 @@ class _HomeViewState extends State<_HomeView> {
                         ],
                       );
                     },
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: PriceFilterSwitch(
+                    selected: sections.priceFilter,
+                    onChanged: sections.setPriceFilter,
                   ),
                 ),
               ),

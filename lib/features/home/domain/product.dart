@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 
 const List<String> kProductConditions = ['New', 'Used', 'Old'];
 
+/// The feed's order, the same as the server's: newest first, then by id.
+int newestFirst(Product a, Product b) {
+  final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+  final byDate = (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch);
+  return byDate != 0 ? byDate : b.id.compareTo(a.id);
+}
+
 class Product {
   final String id;
   final String name;

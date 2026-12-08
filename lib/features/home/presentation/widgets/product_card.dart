@@ -7,6 +7,7 @@ import '../../../wishlist/data/wishlist_store.dart';
 import '../../../wishlist/domain/wish_item.dart';
 import '../../domain/product.dart';
 import '../screens/product_detail_screen.dart';
+import 'price_badge.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/localized_labels.dart';
 
@@ -103,6 +104,24 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  PositionedDirectional(
+                    bottom: 8,
+                    start: 8,
+                    end: 8,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      // A long price at a large text size shrinks to fit.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: PriceBadge(
+                          label: priceLabel(context.l10n, product.price),
+                          color: product.isForSale
+                              ? AppColors.saleBadge
+                              : AppColors.freeBadge,
+                        ),
+                      ),
+                    ),
+                  ),
                   if (showWishlistButton)
                     PositionedDirectional(
                       top: 8,
@@ -149,29 +168,14 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          categoryLabel(context.l10n, product.category),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: context.appTextSecondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        priceLabel(context.l10n, product.price),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: context.appTextPrimary,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    categoryLabel(context.l10n, product.category),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: context.appTextSecondary,
+                    ),
                   ),
                 ],
               ),

@@ -52,6 +52,7 @@ class PostRepository {
     String? category,
     String? condition,
     String? search,
+    bool? forSale,
   }) async {
     final rows = await _dataSource.fetchAvailablePostsPage(
       afterCreatedAt: afterCreatedAt,
@@ -61,6 +62,7 @@ class PostRepository {
       category: category,
       condition: condition,
       search: search,
+      forSale: forSale,
     );
     return rows.map(PostModel.fromJson).toList();
   }

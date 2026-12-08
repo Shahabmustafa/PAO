@@ -102,6 +102,7 @@ PostModel makePost({
   String condition = 'Old',
   List<String> imageUrls = const ['https://img/1.png'],
   bool isGiven = false,
+  int? price,
 }) => PostModel(
   id: id,
   userId: userId,
@@ -111,6 +112,7 @@ PostModel makePost({
   condition: condition,
   imageUrls: imageUrls,
   isGiven: isGiven,
+  price: price,
 );
 
 MessageModel makeMessage({
@@ -344,6 +346,7 @@ class FakePostRepository implements PostRepository {
           String? category,
           String? condition,
           String? search,
+          bool? forSale,
         })
       >[];
 
@@ -364,6 +367,7 @@ class FakePostRepository implements PostRepository {
     String? category,
     String? condition,
     String? search,
+    bool? forSale,
   }) async {
     pageCalls.add((
       afterId: afterId,
@@ -372,6 +376,7 @@ class FakePostRepository implements PostRepository {
       category: category,
       condition: condition,
       search: search,
+      forSale: forSale,
     ));
     if (pageGate != null) await pageGate!.future;
     if (pageError != null) throw pageError!;
@@ -384,6 +389,7 @@ class FakePostRepository implements PostRepository {
         return false;
       }
       if (condition != null && post.condition != condition) return false;
+      if (forSale != null && forSale != (post.price != null)) return false;
       if (search != null &&
           !post.title.toLowerCase().contains(search.toLowerCase())) {
         return false;
@@ -1046,9 +1052,11 @@ class FakePostDataSource implements PostRemoteDataSource {
     String? category,
     String? condition,
     String? search,
+    bool? forSale,
   }) async {
     calls.add(
-      'page:$afterId:$limit:$excludeUserId:$category:$condition:$search',
+      'page:$afterId:$limit:$excludeUserId:$category:$condition:$search:'
+      '$forSale',
     );
     return rows;
   }

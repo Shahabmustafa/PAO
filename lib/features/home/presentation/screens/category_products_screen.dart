@@ -8,26 +8,35 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_shimmer.dart';
 import '../../../add_item/data/repository/post_repository.dart';
 import '../../domain/localized_labels.dart';
+import '../../domain/price_filter.dart';
 import '../provider/home_provider.dart';
+import '../widgets/price_filter_switch.dart';
 import '../widgets/product_card.dart';
 
 /// Every available product of one [category], in a paginated grid. Opened
 /// from the "View all" button of a home screen row.
 class CategoryProductsScreen extends StatelessWidget {
   final String category;
+
+  /// The home screen's selection when "View all" was pressed.
+  final PriceFilter initialPriceFilter;
   final PostRepository? postRepository;
 
   const CategoryProductsScreen({
     super.key,
     required this.category,
+    this.initialPriceFilter = PriceFilter.all,
     this.postRepository,
   });
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) =>
-          HomeProvider(category: category, postRepository: postRepository),
+      create: (_) => HomeProvider(
+        category: category,
+        priceFilter: initialPriceFilter,
+        postRepository: postRepository,
+      ),
       child: _CategoryProductsView(category: category),
     );
   }
@@ -96,7 +105,15 @@ class _CategoryProductsViewState extends State<_CategoryProductsView> {
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                child: PriceFilterSwitch(
+                  selected: homeProvider.priceFilter,
+                  onChanged: homeProvider.setPriceFilter,
+                ),
+              ),
+            ),
             if (isLoading && products.isEmpty)
               SliverPadding(
                 padding: EdgeInsets.only(bottom: 20 + bottomInset),

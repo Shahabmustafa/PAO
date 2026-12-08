@@ -7,6 +7,7 @@ import '../../../add_item/data/repository/post_repository.dart';
 import '../../../auth/data/repository/auth_repository.dart';
 import '../../data/product_store.dart';
 import '../../domain/category.dart';
+import '../../domain/price_filter.dart';
 import '../../domain/product.dart';
 
 /// Drives the home screen: the newest [sectionSize] products of every
@@ -19,6 +20,7 @@ class HomeSectionsProvider extends ChangeNotifier {
   HomeSectionsProvider({
     AuthRepository? authRepository,
     PostRepository? postRepository,
+    this.priceFilter = PriceFilter.all,
   }) : _authRepository = authRepository ?? AuthRepository(),
        _postRepository = postRepository ?? PostRepository() {
     ProductStore.startRealtimeSync();
@@ -38,6 +40,8 @@ class HomeSectionsProvider extends ChangeNotifier {
 
   final AuthRepository _authRepository;
   final PostRepository _postRepository;
+
+  PriceFilter priceFilter;
 
   final Map<String, List<Product>> _sections = {
     for (final category in categories) category: <Product>[],
@@ -71,7 +75,27 @@ class HomeSectionsProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Switches the rows to [value]. They are emptied first so products of the
+  /// old filter never show under the new one.
+  void setPriceFilter(PriceFilter value) {
+    if (value == priceFilter) return;
+    priceFilter = value;
+    for (final section in _sections.values) {
+      section.clear();
+    }
+    _showCached();
+    // Bumps the generation, so a late answer for the old filter is dropped.
+    refresh();
+    _notify();
+  }
+
   void _showCached() {
+    // The cache holds the newest posts overall, so a filtered view of it
+    // would be half-empty: wait for the server instead.
+    if (priceFilter != PriceFilter.all) {
+      isLoading = true;
+      return;
+    }
     final me = _authRepository.currentUser?.id;
     final cached =
         ProductStore.items.value
@@ -93,6 +117,7 @@ class HomeSectionsProvider extends ChangeNotifier {
   Future<void> refresh() async {
     final generation = ++_generation;
     final me = _authRepository.currentUser?.id;
+    final forSale = priceFilter.forSaleQuery;
     final results = await Future.wait(
       categories.map((category) async {
         try {
@@ -100,6 +125,7 @@ class HomeSectionsProvider extends ChangeNotifier {
             limit: sectionSize,
             excludeUserId: me,
             category: category,
+            forSale: forSale,
           );
         } catch (_) {
           // Offline / server error: keep whatever this row already shows.
@@ -130,7 +156,8 @@ class HomeSectionsProvider extends ChangeNotifier {
         event.type != RealtimeEventType.delete &&
             post != null &&
             !post.isGiven &&
-            post.userId != _authRepository.currentUser?.id
+            post.userId != _authRepository.currentUser?.id &&
+            priceFilter.matches(post.price)
         ? ProductStore.productFromPost(post)
         : null;
 
@@ -142,21 +169,26 @@ class HomeSectionsProvider extends ChangeNotifier {
       if (product != null && product.category == entry.key) {
         section[index] = product; // edited, same row
       } else {
-        section.removeAt(index); // deleted, given away or moved category
+        section.removeAt(index); // deleted, given away or filtered out
       }
       changed = true;
     }
 
-    // A new post (or one edited into another category) goes first in its
-    // row. An UPDATE for a post not shown is an older one: left alone.
+    // A new post goes first in its row. One edited so that it now belongs
+    // there (price or category) goes where its date puts it, unless that is
+    // past the end of a full row.
     if (product != null) {
       final section = _sections[product.category];
-      final alreadyShown = section?.any((p) => p.id == product.id) ?? true;
-      if (!alreadyShown &&
-          (changed || event.type == RealtimeEventType.insert)) {
-        section!.insert(0, product);
-        if (section.length > sectionSize) section.removeLast();
-        changed = true;
+      if (section != null && !section.any((p) => p.id == product.id)) {
+        var position = event.type == RealtimeEventType.insert
+            ? 0
+            : section.indexWhere((p) => newestFirst(product, p) < 0);
+        if (position < 0) position = section.length;
+        if (position < sectionSize) {
+          section.insert(position, product);
+          if (section.length > sectionSize) section.removeLast();
+          changed = true;
+        }
       }
     }
     if (changed) _notify();

@@ -24,6 +24,7 @@ import '../../domain/product.dart';
 import '../provider/product_detail_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/localized_labels.dart';
+import '../widgets/price_badge.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -282,14 +283,33 @@ class _ProductDetailView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    priceLabel(context.l10n, product.price),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: context.appTextPrimary,
+                  if (product.isForSale)
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          priceLabel(context.l10n, product.price),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: context.appTextPrimary,
+                          ),
+                        ),
+                        PriceBadge(
+                          label: context.l10n.forSale,
+                          color: AppColors.saleBadge,
+                          fontSize: 12,
+                        ),
+                      ],
+                    )
+                  else
+                    PriceBadge(
+                      label: context.l10n.free,
+                      color: AppColors.freeBadge,
+                      fontSize: 12,
                     ),
-                  ),
                   const SizedBox(height: 16),
                   Container(
                     decoration: BoxDecoration(

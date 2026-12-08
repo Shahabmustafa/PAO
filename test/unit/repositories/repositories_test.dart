@@ -66,11 +66,7 @@ void main() {
       await expectLater(
         () => repo.login(email: 'a@b.com', password: 'secret1'),
         throwsA(
-          isA<AuthException>().having(
-            (e) => e.code,
-            'code',
-            'account_banned',
-          ),
+          isA<AuthException>().having((e) => e.code, 'code', 'account_banned'),
         ),
       );
       expect(source.calls, ['signIn:a@b.com', 'signOut']);
@@ -193,26 +189,32 @@ void main() {
       final saved = source.updatedWith.single;
       expect(saved['postId'], 'p1');
       expect(saved['address'], 'New address');
-      expect(saved['imageUrls'], ['https://cdn/old.png', 'https://cdn/u1/1.png']);
+      expect(saved['imageUrls'], [
+        'https://cdn/old.png',
+        'https://cdn/u1/1.png',
+      ]);
       expect(post.title, 'Lamp v2');
     });
 
-    test('updatePost removes dropped photos only after the row is saved', () async {
-      await repo.updatePost(
-        postId: 'p1',
-        userId: 'u1',
-        title: 't',
-        description: 'd',
-        category: 'c',
-        condition: 'New',
-        address: 'a',
-        keptImageUrls: const [],
-        newImages: const [],
-        removedImageUrls: const ['https://cdn/gone.png'],
-      );
+    test(
+      'updatePost removes dropped photos only after the row is saved',
+      () async {
+        await repo.updatePost(
+          postId: 'p1',
+          userId: 'u1',
+          title: 't',
+          description: 'd',
+          category: 'c',
+          condition: 'New',
+          address: 'a',
+          keptImageUrls: const [],
+          newImages: const [],
+          removedImageUrls: const ['https://cdn/gone.png'],
+        );
 
-      expect(source.removedImages.single, ['https://cdn/gone.png']);
-    });
+        expect(source.removedImages.single, ['https://cdn/gone.png']);
+      },
+    );
 
     test('updatePost without dropped photos never touches storage', () async {
       await repo.updatePost(
@@ -256,16 +258,19 @@ void main() {
       expect(source.removedImages.single, ['https://cdn/a.png']);
     });
 
-    test('deletePost leaves the photos alone if the row was not deleted', () async {
-      final failing = _FailingDeleteSource();
-      final failingRepo = PostRepository(dataSource: failing);
+    test(
+      'deletePost leaves the photos alone if the row was not deleted',
+      () async {
+        final failing = _FailingDeleteSource();
+        final failingRepo = PostRepository(dataSource: failing);
 
-      await expectLater(
-        failingRepo.deletePost('p1', imageUrls: const ['https://cdn/a.png']),
-        throwsException,
-      );
-      expect(failing.removedImages, isEmpty);
-    });
+        await expectLater(
+          failingRepo.deletePost('p1', imageUrls: const ['https://cdn/a.png']),
+          throwsException,
+        );
+        expect(failing.removedImages, isEmpty);
+      },
+    );
 
     test('deletePost still succeeds if removing photos fails', () async {
       source.deleteImagesError = Exception('storage down');
@@ -294,57 +299,64 @@ void main() {
         category: 'Books',
         condition: 'Old',
         search: 'novel',
+        forSale: true,
       );
 
       expect(posts.map((p) => p.id), ['a', 'b']);
-      expect(source.calls, ['page:last:20:me:Books:Old:novel']);
+      expect(source.calls, ['page:last:20:me:Books:Old:novel:true']);
     });
 
-    test('watchPosts maps row events to models and passes the rest on', () async {
-      final events = <RealtimeEvent<PostModel>>[];
-      final sub = repo.watchPosts().listen(events.add);
-      addTearDown(sub.cancel);
+    test(
+      'watchPosts maps row events to models and passes the rest on',
+      () async {
+        final events = <RealtimeEvent<PostModel>>[];
+        final sub = repo.watchPosts().listen(events.add);
+        addTearDown(sub.cancel);
 
-      source.postEvents
-        ..add(
-          RealtimeEvent(
-            type: RealtimeEventType.insert,
+        source.postEvents
+          ..add(
+            RealtimeEvent(
+              type: RealtimeEventType.insert,
+              id: 'a',
+              record: postJson(id: 'a', title: 'Live'),
+            ),
+          )
+          ..add(const RealtimeEvent(type: RealtimeEventType.delete, id: 'b'))
+          ..add(const RealtimeEvent(type: RealtimeEventType.subscribed));
+        await pumpEventQueue();
+
+        expect(events.map((e) => e.type), [
+          RealtimeEventType.insert,
+          RealtimeEventType.delete,
+          RealtimeEventType.subscribed,
+        ]);
+        expect(events.first.record!.title, 'Live');
+        expect(events[1].record, isNull);
+      },
+    );
+
+    test(
+      'watchPosts completes an incomplete UPDATE by fetching the row',
+      () async {
+        source.row = postJson(id: 'a', title: 'Complete');
+        final events = <RealtimeEvent<PostModel>>[];
+        final sub = repo.watchPosts().listen(events.add);
+        addTearDown(sub.cancel);
+
+        // Realtime leaves out unchanged large columns such as `description`.
+        source.postEvents.add(
+          const RealtimeEvent(
+            type: RealtimeEventType.update,
             id: 'a',
-            record: postJson(id: 'a', title: 'Live'),
+            record: {'id': 'a', 'is_given': true},
           ),
-        )
-        ..add(const RealtimeEvent(type: RealtimeEventType.delete, id: 'b'))
-        ..add(const RealtimeEvent(type: RealtimeEventType.subscribed));
-      await pumpEventQueue();
+        );
+        await pumpEventQueue();
 
-      expect(events.map((e) => e.type), [
-        RealtimeEventType.insert,
-        RealtimeEventType.delete,
-        RealtimeEventType.subscribed,
-      ]);
-      expect(events.first.record!.title, 'Live');
-      expect(events[1].record, isNull);
-    });
-
-    test('watchPosts completes an incomplete UPDATE by fetching the row', () async {
-      source.row = postJson(id: 'a', title: 'Complete');
-      final events = <RealtimeEvent<PostModel>>[];
-      final sub = repo.watchPosts().listen(events.add);
-      addTearDown(sub.cancel);
-
-      // Realtime leaves out unchanged large columns such as `description`.
-      source.postEvents.add(
-        const RealtimeEvent(
-          type: RealtimeEventType.update,
-          id: 'a',
-          record: {'id': 'a', 'is_given': true},
-        ),
-      );
-      await pumpEventQueue();
-
-      expect(events.single.type, RealtimeEventType.update);
-      expect(events.single.record!.title, 'Complete');
-    });
+        expect(events.single.type, RealtimeEventType.update);
+        expect(events.single.record!.title, 'Complete');
+      },
+    );
 
     test('watchPosts drops an incomplete event whose row is gone', () async {
       source.row = null;
@@ -534,43 +546,48 @@ void main() {
   });
 
   group('ChatRepository', () {
-    test('fetchMessages maps rows, sendMessage returns the saved row', () async {
-      final source = FakeChatDataSource()
-        ..rows = [
-          {
-            'id': 'm1',
-            'request_id': 'r1',
-            'sender_id': 's',
-            'recipient_id': 'b',
-            'body': 'hi',
-            'created_at': kCreatedAt.toIso8601String(),
-          },
-        ];
-      final repo = ChatRepository(dataSource: source);
+    test(
+      'fetchMessages maps rows, sendMessage returns the saved row',
+      () async {
+        final source = FakeChatDataSource()
+          ..rows = [
+            {
+              'id': 'm1',
+              'request_id': 'r1',
+              'sender_id': 's',
+              'recipient_id': 'b',
+              'body': 'hi',
+              'created_at': kCreatedAt.toIso8601String(),
+            },
+          ];
+        final repo = ChatRepository(dataSource: source);
 
-      final messages = await repo.fetchMessagesPage(
-        currentUserId: 'b',
-        otherUserId: 's',
-        limit: 30,
-      );
-      final sent = await repo.sendMessage(
-        requestId: 'r1',
-        senderId: 's',
-        recipientId: 'b',
-        body: 'yo',
-      );
+        final messages = await repo.fetchMessagesPage(
+          currentUserId: 'b',
+          otherUserId: 's',
+          limit: 30,
+        );
+        final sent = await repo.sendMessage(
+          requestId: 'r1',
+          senderId: 's',
+          recipientId: 'b',
+          body: 'yo',
+        );
 
-      expect(messages.single.body, 'hi');
-      expect(sent.body, 'yo');
-      expect(sent.id, 'sent-1');
-      expect(source.calls, ['send:r1:s:b:yo']);
-    });
+        expect(messages.single.body, 'hi');
+        expect(sent.body, 'yo');
+        expect(sent.id, 'sent-1');
+        expect(source.calls, ['send:r1:s:b:yo']);
+      },
+    );
 
     test('watchMessages maps insert and delete events', () async {
       final source = FakeChatDataSource();
       final repo = ChatRepository(dataSource: source);
       final events = <RealtimeEvent<MessageModel>>[];
-      final sub = repo.watchConversation(currentUserId: 'b', otherUserId: 's').listen(events.add);
+      final sub = repo
+          .watchConversation(currentUserId: 'b', otherUserId: 's')
+          .listen(events.add);
       addTearDown(sub.cancel);
 
       source.events
@@ -675,5 +692,6 @@ void main() {
 /// A data source whose `deletePost` fails, like RLS refusing a non-owner.
 class _FailingDeleteSource extends FakePostDataSource {
   @override
-  Future<void> deletePost(String postId) async => throw Exception('not allowed');
+  Future<void> deletePost(String postId) async =>
+      throw Exception('not allowed');
 }
