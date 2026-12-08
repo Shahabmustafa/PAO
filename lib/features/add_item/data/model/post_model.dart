@@ -10,6 +10,7 @@ class PostModel {
     this.condition = 'New',
     this.imageUrls = const [],
     this.isGiven = false,
+    this.price,
   });
 
   final String id;
@@ -21,6 +22,9 @@ class PostModel {
   final String condition;
   final List<String> imageUrls;
   final bool isGiven;
+
+  /// Asking price in rupees; null means the item is free.
+  final int? price;
   final DateTime createdAt;
 
   factory PostModel.fromJson(Map<String, dynamic> json) {
@@ -36,6 +40,7 @@ class PostModel {
           .map((e) => e as String)
           .toList(),
       isGiven: json['is_given'] as bool? ?? false,
+      price: (json['price'] as num?)?.toInt(),
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -50,6 +55,7 @@ class PostModel {
     'condition': condition,
     'image_urls': imageUrls,
     'is_given': isGiven,
+    'price': price,
     'created_at': createdAt.toUtc().toIso8601String(),
   };
 }

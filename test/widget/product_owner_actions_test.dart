@@ -288,7 +288,7 @@ void main() {
         for (final chip in chips)
           if (chip.selected) (chip.label as Text).data,
       ];
-      expect(selected, unorderedEquals(['Home & Living', 'Used']));
+      expect(selected, unorderedEquals(['Home & Living', 'Used', 'Free']));
     });
 
     testWidgets('the address stays required', (tester) async {

@@ -20,6 +20,9 @@ class Product {
   final bool isGiven;
   final DateTime? createdAt;
 
+  /// Asking price in rupees; null means the item is free.
+  final int? price;
+
   const Product({
     required this.id,
     required this.name,
@@ -32,8 +35,11 @@ class Product {
     this.imageUrls = const [],
     this.userId,
     this.isGiven = false,
+    this.price,
     this.createdAt,
   });
+
+  bool get isForSale => price != null;
 
   /// First remote image, if any — used where only a single preview image
   /// is needed (grid cards, request tiles).
@@ -53,6 +59,7 @@ class Product {
       userId: userId,
       isGiven: isGiven ?? this.isGiven,
       createdAt: createdAt,
+      price: price,
     );
   }
 }

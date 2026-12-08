@@ -171,7 +171,9 @@ class _ProductDetailView extends StatelessWidget {
                       );
                     }
                     return PrimaryButton(
-                      label: context.l10n.giveMe,
+                      label: product.isForSale
+                          ? context.l10n.buyNow
+                          : context.l10n.giveMe,
                       isLoading: provider.isRequesting,
                       onPressed: () => _onGiveMePressed(context),
                     );
@@ -276,6 +278,15 @@ class _ProductDetailView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
+                      color: context.appTextPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    priceLabel(context.l10n, product.price),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                       color: context.appTextPrimary,
                     ),
                   ),

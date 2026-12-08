@@ -32,6 +32,7 @@ import '../widgets/chat_media_widgets.dart';
 import '../widgets/report_user_sheet.dart';
 import '../widgets/voice_recorder.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../home/domain/localized_labels.dart';
 
 class ChatScreen extends StatelessWidget {
   final RequestModel request;
@@ -641,11 +642,14 @@ class _ChatViewState extends State<_ChatView> {
     RequestModel request,
   ) async {
     final name = _productNameFor(request);
+    final isSale = _productFor(request)?.isForSale ?? false;
     final confirmed = await AppDialog.confirm(
       context,
-      title: context.l10n.giveThisItem,
-      message: context.l10n.giveThisItemConfirm(name),
-      confirmText: context.l10n.yesGive,
+      title: isSale ? context.l10n.sellThisItem : context.l10n.giveThisItem,
+      message: isSale
+          ? context.l10n.sellThisItemConfirm(name)
+          : context.l10n.giveThisItemConfirm(name),
+      confirmText: isSale ? context.l10n.yesSell : context.l10n.yesGive,
       cancelText: context.l10n.cancel,
       icon: AppIcons.checkCircle,
     );
@@ -672,7 +676,12 @@ class _ChatViewState extends State<_ChatView> {
     if (!context.mounted) return;
 
     if (success) {
-      AppSnackbar.show(context, context.l10n.itemMarkedAsGiven);
+      AppSnackbar.show(
+        context,
+        isSale
+            ? context.l10n.itemMarkedAsSold
+            : context.l10n.itemMarkedAsGiven,
+      );
     } else {
       AppSnackbar.show(
         context,
@@ -863,6 +872,7 @@ class _ChatViewState extends State<_ChatView> {
     return _RequestCard(
       request: request,
       productName: _productNameFor(request),
+      price: _productFor(request)?.price,
       imageUrl: product?.imageUrl,
       onOpenProduct: product == null
           ? null
@@ -1945,6 +1955,7 @@ class _ChatShimmer extends StatelessWidget {
 class _RequestCard extends StatelessWidget {
   final RequestModel request;
   final String productName;
+  final int? price;
   final String? imageUrl;
   final VoidCallback? onOpenProduct;
   final String time;
@@ -1955,6 +1966,7 @@ class _RequestCard extends StatelessWidget {
   const _RequestCard({
     required this.request,
     required this.productName,
+    required this.price,
     required this.imageUrl,
     required this.onOpenProduct,
     required this.time,
@@ -1980,7 +1992,9 @@ class _RequestCard extends StatelessWidget {
 
     final (statusText, statusColor) = switch (request.status) {
       'accepted' => (
-        isOwner ? l10n.itemMarkedAsGiven : l10n.statusGivenToYou,
+        price != null
+            ? (isOwner ? l10n.itemMarkedAsSold : l10n.statusSoldToYou)
+            : (isOwner ? l10n.itemMarkedAsGiven : l10n.statusGivenToYou),
         Colors.green,
       ),
       'closed' => (l10n.statusNotSelected, colors.meta),
@@ -2059,7 +2073,9 @@ class _RequestCard extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  productName,
+                                  price == null
+                                      ? productName
+                                      : '$productName · ${priceLabel(l10n, price)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -2094,7 +2110,9 @@ class _RequestCard extends StatelessWidget {
                       if (isOwner && request.isPending) ...[
                         const SizedBox(height: 10),
                         PrimaryButton(
-                          label: l10n.acceptAndGiveThisItem,
+                          label: price == null
+                              ? l10n.acceptAndGiveThisItem
+                              : l10n.acceptAndSellThisItem,
                           isLoading: isAccepting,
                           onPressed: onAccept,
                         ),

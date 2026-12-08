@@ -22,6 +22,7 @@ class AddItemProvider extends ChangeNotifier {
     required String condition,
     required String address,
     required List<Uint8List> images,
+    int? price,
   }) async {
     final userId = _authRepository.currentUser?.id;
     if (userId == null) {
@@ -43,6 +44,7 @@ class AddItemProvider extends ChangeNotifier {
         condition: condition,
         address: address,
         images: images,
+        price: price,
       );
     } catch (_) {
       errorMessage = l10nNow.somethingWentWrong;
@@ -63,6 +65,7 @@ class AddItemProvider extends ChangeNotifier {
     required List<String> keptImageUrls,
     required List<Uint8List> newImages,
     List<String> removedImageUrls = const [],
+    int? price,
   }) async {
     final userId = _authRepository.currentUser?.id;
     if (userId == null) {
@@ -87,6 +90,7 @@ class AddItemProvider extends ChangeNotifier {
         keptImageUrls: keptImageUrls,
         newImages: newImages,
         removedImageUrls: removedImageUrls,
+        price: price,
       );
     } catch (_) {
       errorMessage = l10nNow.failedToUpdate;

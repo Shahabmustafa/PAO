@@ -43,7 +43,7 @@ class PostRemoteDataSource {
   /// anything the app doesn't use.
   static const postColumns =
       'id, user_id, title, description, category, address, condition, '
-      'image_urls, is_given, created_at';
+      'image_urls, is_given, price, created_at';
 
   Future<void> markAsGiven(String postId) {
     return _client.from('posts').update({'is_given': true}).eq('id', postId);
@@ -151,7 +151,8 @@ class PostRemoteDataSource {
     final rows = await _client
         .from('posts')
         .select('user_id')
-        .eq('is_given', true);
+        .eq('is_given', true)
+        .isFilter('price', null);
     return [
       for (final r in rows as List)
         if (r['user_id'] != null) r['user_id'] as String,
@@ -163,7 +164,8 @@ class PostRemoteDataSource {
         .from('posts')
         .select('id')
         .eq('user_id', userId)
-        .eq('is_given', true);
+        .eq('is_given', true)
+        .isFilter('price', null);
     return (rows as List).length;
   }
 
@@ -175,6 +177,7 @@ class PostRemoteDataSource {
     required String condition,
     required String address,
     required List<String> imageUrls,
+    int? price,
   }) {
     return _client
         .from('posts')
@@ -186,6 +189,7 @@ class PostRemoteDataSource {
           'condition': condition,
           'address': address,
           'image_urls': imageUrls,
+          'price': price,
         })
         .select(postColumns)
         .single();
@@ -199,6 +203,7 @@ class PostRemoteDataSource {
     required String condition,
     required String address,
     required List<String> imageUrls,
+    int? price,
   }) {
     // Row Level Security only lets the owner update, so for anyone else this
     // matches no row and `single()` throws.
@@ -211,6 +216,7 @@ class PostRemoteDataSource {
           'condition': condition,
           'address': address,
           'image_urls': imageUrls,
+          'price': price,
         })
         .eq('id', postId)
         .select(postColumns)

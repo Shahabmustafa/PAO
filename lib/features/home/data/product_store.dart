@@ -93,6 +93,7 @@ class ProductStore {
           condition: p.condition,
           imageUrls: p.imageUrls,
           isGiven: p.isGiven,
+          price: p.price,
           createdAt: createdAt,
         ).toJson(),
       );
@@ -279,6 +280,7 @@ class ProductStore {
       imageUrls: post.imageUrls,
       userId: post.userId,
       isGiven: post.isGiven,
+      price: post.price,
       createdAt: post.createdAt,
     );
   }

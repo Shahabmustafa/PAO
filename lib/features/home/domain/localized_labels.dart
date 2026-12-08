@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Display labels for the values the app stores in English (product
@@ -51,3 +52,8 @@ String sortLabel(AppLocalizations l10n, String sort) {
       return sort;
   }
 }
+
+/// "Free", or the asking price such as "Rs 1,500".
+String priceLabel(AppLocalizations l10n, int? price) => price == null
+    ? l10n.free
+    : l10n.priceAmount(NumberFormat('#,###', 'en').format(price));

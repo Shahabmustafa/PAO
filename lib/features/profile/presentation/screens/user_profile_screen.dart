@@ -65,7 +65,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
     return [
       for (final p in mine)
-        '${p.id}|${p.isGiven}|${p.name}|${p.description}|${p.category}|'
+        '${p.id}|${p.isGiven}|${p.price}|${p.name}|${p.description}|${p.category}|'
             '${p.condition}|${p.address}|${p.imageUrls.join(',')}',
     ].join('\n');
   }
@@ -102,7 +102,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _profile = profile;
         _donatedCount = donatedCount;
         _posted = products.where((p) => !p.isGiven).toList();
-        _givenAway = products.where((p) => p.isGiven).toList();
+        _givenAway = products
+            .where((p) => p.isGiven && !p.isForSale)
+            .toList();
         _feedback = feedback;
         _reviewerProfiles = reviewerProfiles;
         _isLoading = false;

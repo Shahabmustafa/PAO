@@ -2,6 +2,11 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
+### 2026-12-08 — Items can be listed for sale with a price
+- Add/Edit form: Free or For Sale + price in Rs; price on cards and detail, "I Want to Buy" button, sell/sold wording in chat. Payment is outside the app. Sold items don't count as donations.
+- New column `posts.price` (null = free): `supabase/posts_add_price.sql`. Privacy policy + terms updated (Dec 8, 2026); no Data safety change. 523 tests pass.
+- Pending: run the SQL BEFORE any build/release (the app now selects `price`); not pushed or released. Old app versions show priced posts as free.
+
 ### 2026-11-22 — App Links domain verification (assetlinks.json)
 - Play Console Deep links showed "domain not verified" because `assetlinks.json` must be at the root of `shahabmustafa.github.io`, not under `/PAO/`.
 - Created user-site repo `Shahabmustafa/Shahabmustafa.github.io` (main, commit pushed) with `.well-known/assetlinks.json` (3 SHA-256 fingerprints from Play Console), `.nojekyll`, README.

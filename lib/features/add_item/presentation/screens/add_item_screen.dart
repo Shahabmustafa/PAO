@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/media/media_compressor.dart';
 import 'package:provider/provider.dart';
@@ -58,11 +59,17 @@ class _AddItemViewState extends State<_AddItemView> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _addressController = TextEditingController();
+  final _priceController = TextEditingController();
   final _picker = ImagePicker();
 
   final List<_Photo?> _images = [null, null];
   String? _selectedCategory;
   String _condition = 'New';
+  bool _forSale = false;
+
+  /// Null while the item is being given away for free.
+  int? get _price =>
+      _forSale ? int.tryParse(_priceController.text.trim()) : null;
 
   Product? get _editing => widget.editing;
 
@@ -76,6 +83,8 @@ class _AddItemViewState extends State<_AddItemView> {
       _addressController.text = editing.address ?? '';
       _selectedCategory = editing.category;
       _condition = editing.condition;
+      _forSale = editing.isForSale;
+      _priceController.text = editing.price?.toString() ?? '';
       for (var i = 0; i < _images.length && i < editing.imageUrls.length; i++) {
         _images[i] = _Photo.remote(editing.imageUrls[i]);
       }
@@ -88,6 +97,7 @@ class _AddItemViewState extends State<_AddItemView> {
     _titleController.dispose();
     _descriptionController.dispose();
     _addressController.dispose();
+    _priceController.dispose();
     super.dispose();
   }
 
@@ -148,6 +158,7 @@ class _AddItemViewState extends State<_AddItemView> {
     if (editing != null) return _saveEdits(editing);
 
     final images = [for (final photo in _images) ?photo?.bytes];
+    final price = _price;
     final provider = context.read<AddItemProvider>();
     final post = await provider.submit(
       title: _titleController.text.trim(),
@@ -156,6 +167,7 @@ class _AddItemViewState extends State<_AddItemView> {
       condition: _condition,
       address: _addressController.text.trim(),
       images: images,
+      price: price,
     );
     if (!mounted) return;
 
@@ -181,13 +193,16 @@ class _AddItemViewState extends State<_AddItemView> {
         images: images,
         imageUrls: post.imageUrls,
         userId: post.userId,
+        price: price,
       ),
     );
 
     _titleController.clear();
     _descriptionController.clear();
     _addressController.clear();
+    _priceController.clear();
     setState(() {
+      _forSale = false;
       _images[0] = null;
       _images[1] = null;
       _selectedCategory = null;
@@ -195,7 +210,12 @@ class _AddItemViewState extends State<_AddItemView> {
     });
 
     if (!mounted) return;
-    AppSnackbar.show(context, context.l10n.productPosted);
+    AppSnackbar.show(
+      context,
+      price == null
+          ? context.l10n.productPosted
+          : context.l10n.productPostedForSale,
+    );
   }
 
   Future<void> _saveEdits(Product editing) async {
@@ -217,6 +237,7 @@ class _AddItemViewState extends State<_AddItemView> {
         for (final url in editing.imageUrls)
           if (!kept.contains(url)) url,
       ],
+      price: _price,
     );
     if (!mounted) return;
 
@@ -361,10 +382,51 @@ class _AddItemViewState extends State<_AddItemView> {
                     ],
                   ],
                 ),
+                const SizedBox(height: 24),
+                _SectionLabel(context.l10n.listingType),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (final forSale in [false, true]) ...[
+                      Expanded(
+                        child: _OptionChip(
+                          label: forSale
+                              ? context.l10n.forSale
+                              : context.l10n.free,
+                          selected: forSale == _forSale,
+                          onSelected: () => setState(() => _forSale = forSale),
+                        ),
+                      ),
+                      if (!forSale) const SizedBox(width: 10),
+                    ],
+                  ],
+                ),
+                if (_forSale) ...[
+                  const SizedBox(height: 18),
+                  CustomTextField(
+                    controller: _priceController,
+                    label: context.l10n.priceField,
+                    hint: context.l10n.priceHint,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(8),
+                    ],
+                    validator: (value) {
+                      final price = int.tryParse(value?.trim() ?? '');
+                      if (price == null || price <= 0) {
+                        return context.l10n.priceRequired;
+                      }
+                      return null;
+                    },
+                  ),
+                ],
                 const SizedBox(height: 32),
                 PrimaryButton(
                   label: isEditing
                       ? context.l10n.saveChanges
+                      : _forSale
+                      ? context.l10n.postForSale
                       : context.l10n.postForFree,
                   isLoading: isSaving,
                   onPressed: _onSavePressed,

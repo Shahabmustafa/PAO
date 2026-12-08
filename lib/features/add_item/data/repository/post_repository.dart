@@ -105,6 +105,7 @@ class PostRepository {
     required String condition,
     required String address,
     required List<Uint8List> images,
+    int? price,
   }) async {
     final imageUrls = <String>[];
     for (final bytes in images) {
@@ -120,6 +121,7 @@ class PostRepository {
       condition: condition,
       address: address,
       imageUrls: imageUrls,
+      price: price,
     );
     return PostModel.fromJson(row);
   }
@@ -138,6 +140,7 @@ class PostRepository {
     required List<String> keptImageUrls,
     required List<Uint8List> newImages,
     List<String> removedImageUrls = const [],
+    int? price,
   }) async {
     final imageUrls = [...keptImageUrls];
     for (final bytes in newImages) {
@@ -154,6 +157,7 @@ class PostRepository {
       condition: condition,
       address: address,
       imageUrls: imageUrls,
+      price: price,
     );
     await _deleteImagesQuietly(removedImageUrls);
     return PostModel.fromJson(row);

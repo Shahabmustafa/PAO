@@ -268,6 +268,7 @@ class FakePostRepository implements PostRepository {
     required List<String> keptImageUrls,
     required List<Uint8List> newImages,
     List<String> removedImageUrls = const [],
+    int? price,
   }) async {
     updateCalls.add({
       'postId': postId,
@@ -411,6 +412,7 @@ class FakePostRepository implements PostRepository {
     required String condition,
     required String address,
     required List<Uint8List> images,
+    int? price,
   }) async {
     createCalls.add({
       'userId': userId,
@@ -985,6 +987,7 @@ class FakePostDataSource implements PostRemoteDataSource {
     required String condition,
     required String address,
     required List<String> imageUrls,
+    int? price,
   }) async {
     updatedWith.add({
       'postId': postId,
@@ -1074,6 +1077,7 @@ class FakePostDataSource implements PostRemoteDataSource {
     required String condition,
     required String address,
     required List<String> imageUrls,
+    int? price,
   }) async {
     createdWith.add({
       'userId': userId,
