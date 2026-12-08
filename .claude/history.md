@@ -2,7 +2,10 @@
 
 Newest first. One entry per finished task (see CLAUDE.md → Work history).
 
-### 2026-12-08 — Release 1.5.10+18 (prepared, not tagged)
+### 2026-12-08 — Website says free or sale
+- `docs/index.html` (new Free / Sell / Find tiles), wording in `docs/post.html` and `docs/privacy_policy.html` header. No policy text change. Committed locally, push pending user OK.
+
+2026-12-08 — Release 1.5.10+18 (prepared, not tagged)
 - Bumped `pubspec.yaml` to `1.5.10+18`; added `1.5.10` entry to `app_release.dart` with `c1510a–c` strings in both ARB files; `flutter gen-l10n` run. `flutter analyze` info-only, `flutter test` 564 pass, 1 skipped.
 - Not committed, tagged or pushed. Pending: commit, tag `v1.5.10`, push. Privacy/terms untouched (already current).
 
